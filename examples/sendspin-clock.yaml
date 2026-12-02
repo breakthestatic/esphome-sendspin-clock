@@ -2,8 +2,10 @@
 # (next to secrets.yaml and sb_font.h), edit the values, and add it in the
 # dashboard. Everything else comes from this repo.
 #
-# secrets.yaml needs: wifi_ssid, wifi_password, fallback_ap_password and
-# api_encryption_key. Generate the key with:
+# secrets.yaml needs wifi_ssid and wifi_password (shared by your devices) and,
+# for this device, its own sendspin_clock_api_key and
+# sendspin_clock_fallback_password. Give each device its own pair by changing
+# the two names below; never share an API key between devices. Generate a key:
 #   python3 -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
 #
 # sb_font.h is not in the repo (the Squeezebox fonts are not ours to
@@ -16,8 +18,8 @@ substitutions:
 
   wifi_ssid: !secret wifi_ssid
   wifi_password: !secret wifi_password
-  fallback_ap_password: !secret fallback_ap_password
-  api_encryption_key: !secret api_encryption_key
+  fallback_ap_password: !secret sendspin_clock_fallback_password
+  api_encryption_key: !secret sendspin_clock_api_key
 
   # Receiver IR codes (defaults for a Marantz NR1403). Override any of
   # ir_power_on, ir_power_off, ir_volume_up, ir_volume_down, ir_input_1..4 and

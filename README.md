@@ -57,8 +57,14 @@ Put the resulting `sb_font.h` next to your device YAML.
 ### 2. Secrets
 
 Add these to your ESPHome `secrets.yaml` (see `secrets.yaml.example`):
-`wifi_ssid`, `wifi_password`, `fallback_ap_password` and `api_encryption_key`.
-Generate the key with:
+
+- `wifi_ssid` and `wifi_password`, shared by all your devices.
+- `sendspin_clock_api_key` and `sendspin_clock_fallback_password`, for this
+  device only.
+
+Each device needs its own API key and fallback password. The names are chosen in
+the device YAML (`!secret ...`), so a second clock just uses another pair, such
+as `sendspin_clock_2_api_key`. Generate a key with:
 
 ```
 python3 -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
