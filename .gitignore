@@ -1,0 +1,19 @@
+# Your secrets: copy secrets.yaml.example to secrets.yaml and fill it in.
+secrets.yaml
+
+# The Squeezebox font header and bitmaps are not ours to redistribute.
+sb_font.h
+local/
+
+# Your own device YAML for working on this repo (examples/ has the template).
+dev.yaml
+
+# ESPHome build output and cache
+.esphome/
+
+# Python, macOS, editors
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/

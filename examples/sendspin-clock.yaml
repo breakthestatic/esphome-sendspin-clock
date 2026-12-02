@@ -1,0 +1,33 @@
+# Device YAML for the Sendspin clock. Copy this to your ESPHome config folder
+# (next to secrets.yaml and sb_font.h), edit the values, and add it in the
+# dashboard. Everything else comes from this repo.
+#
+# secrets.yaml needs: wifi_ssid, wifi_password, fallback_ap_password and
+# api_encryption_key. Generate the key with:
+#   python3 -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
+#
+# sb_font.h is not in the repo (the Squeezebox fonts are not ours to
+# redistribute). Generate it with tools/gen_font_header.py; see the README.
+
+substitutions:
+  name: sendspin-clock
+  friendly_name: Sendspin Clock
+  timezone: UTC  # e.g. Europe/London
+
+  wifi_ssid: !secret wifi_ssid
+  wifi_password: !secret wifi_password
+  fallback_ap_password: !secret fallback_ap_password
+  api_encryption_key: !secret api_encryption_key
+
+  # Receiver IR codes (defaults for a Marantz NR1403). Override any of
+  # ir_power_on, ir_power_off, ir_volume_up, ir_volume_down, ir_input_1..4 and
+  # ir_input_1_name..4_name here. They can also be edited or learned on the
+  # device afterwards. Formats are in components/ir_codes/ir_codec.h.
+
+packages:
+  clock: github://breakthestatic/esphome-sendspin-clock/packages/sendspin-clock.yaml@main
+
+external_components:
+  - source: github://breakthestatic/esphome-sendspin-clock@main
+    components: [sb_display, ir_codes]
+    refresh: 1d
