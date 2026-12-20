@@ -10,7 +10,7 @@ IR output that powers and controls an AV receiver.
   original Squeezebox fonts.
 - Works with the original Squeezebox remote: play, pause, next, previous,
   volume, mute and brightness (5 levels, 0 = off).
-- IR output to a receiver's IR IN jack: discrete power on and off, volume,
+- IR output to a receiver's IR IN jack: discrete power on and off, volume, mute
   and an input selector. Codes are defaults in the YAML, editable in the web UI
   or Home Assistant, and can be learned from the receiver's own remote.
 - A `Receiver Power` switch that Music Assistant can use as the player's power

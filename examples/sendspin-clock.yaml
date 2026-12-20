@@ -22,8 +22,8 @@ substitutions:
   api_encryption_key: !secret sendspin_clock_api_key
 
   # Receiver IR codes (defaults for a Marantz NR1403). Override any of
-  # ir_power_on, ir_power_off, ir_volume_up, ir_volume_down, ir_input_1..4 and
-  # ir_input_1_name..4_name here. They can also be edited or learned on the
+  # ir_power_on, ir_power_off, ir_volume_up, ir_volume_down, ir_mute, ir_input_1..4
+  # and ir_input_1_name..4_name here. They can also be edited or learned on the
   # device afterwards. Formats are in components/ir_codes/ir_codec.h.
 
 packages:

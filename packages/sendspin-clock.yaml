@@ -32,6 +32,7 @@ substitutions:
   ir_power_off: "rc5x 16 12 2"
   ir_volume_up: "rc5 16 16"
   ir_volume_down: "rc5 16 17"
+  ir_mute: "rc5 16 13"  # toggles mute
   ir_input_1_name: CD
   ir_input_1: "rc5 20 63"
   ir_input_2_name: TV
@@ -187,7 +188,7 @@ remote_receiver:
             if (!slot.has_value()) return;
             // Same order as the IR Learn Target options.
             text::Text *const fields[] = {id(ir_code_power_on), id(ir_code_power_off),
-                                          id(ir_code_volume_up), id(ir_code_volume_down),
+                                          id(ir_code_volume_up), id(ir_code_volume_down), id(ir_code_mute),
                                           id(ir_code_input_1), id(ir_code_input_2),
                                           id(ir_code_input_3), id(ir_code_input_4)};
             fields[*slot]->make_call().set_value(code).perform();
@@ -261,7 +262,7 @@ remote_transmitter:
   carrier_duty_percent: 50%
 
 # Slots, in this order everywhere: Power On, Power Off, Volume Up, Volume Down,
-# then inputs 1-4. Each sends the code saved in its IR Code field.
+# Mute, then inputs 1-4. Each sends the code saved in its IR Code field.
 script:
   - id: apply_brightness
     then:
@@ -281,14 +282,14 @@ script:
       slot: int
     then:
       - lambda: |-
-          static const char *const labels[] = {"Power On", "Power Off", "Volume Up", "Volume Down",
+          static const char *const labels[] = {"Power On", "Power Off", "Volume Up", "Volume Down", "Mute",
                                                "${ir_input_1_name}", "${ir_input_2_name}",
                                                "${ir_input_3_name}", "${ir_input_4_name}"};
           text::Text *const fields[] = {id(ir_code_power_on), id(ir_code_power_off),
-                                        id(ir_code_volume_up), id(ir_code_volume_down),
+                                        id(ir_code_volume_up), id(ir_code_volume_down), id(ir_code_mute),
                                         id(ir_code_input_1), id(ir_code_input_2),
                                         id(ir_code_input_3), id(ir_code_input_4)};
-          if (slot < 0 || slot > 7) return;
+          if (slot < 0 || slot > 8) return;
           std::string err = ir_codes::send(id(ir_tx), fields[slot]->state);
           if (!err.empty()) {
             ESP_LOGW("ir", "%s not sent: %s", labels[slot], err.c_str());
@@ -320,6 +321,12 @@ button:
     icon: mdi:volume-minus
     on_press:
       - script.execute: {id: send_ir_slot, slot: 3}
+  - platform: template
+    id: receiver_mute
+    name: Receiver Mute
+    icon: mdi:volume-mute
+    on_press:
+      - script.execute: {id: send_ir_slot, slot: 4}
   # Learn mode: arms for 15 s, then the next code the IR receiver sees is
   # saved into the IR Learn Target field. Point the receiver's own remote at
   # the clock. Squeezebox remote buttons are ignored while learning.
@@ -342,14 +349,14 @@ button:
     on_press:
       - lambda: |-
           text::Text *const fields[] = {id(ir_code_power_on), id(ir_code_power_off),
-                                        id(ir_code_volume_up), id(ir_code_volume_down),
+                                        id(ir_code_volume_up), id(ir_code_volume_down), id(ir_code_mute),
                                         id(ir_code_input_1), id(ir_code_input_2),
                                         id(ir_code_input_3), id(ir_code_input_4)};
           static const char *const defaults[] = {"${ir_power_on}", "${ir_power_off}",
-                                                 "${ir_volume_up}", "${ir_volume_down}",
+                                                 "${ir_volume_up}", "${ir_volume_down}", "${ir_mute}",
                                                  "${ir_input_1}", "${ir_input_2}",
                                                  "${ir_input_3}", "${ir_input_4}"};
-          for (int i = 0; i < 8; i++) fields[i]->make_call().set_value(defaults[i]).perform();
+          for (int i = 0; i < 9; i++) fields[i]->make_call().set_value(defaults[i]).perform();
           id(ir_status).publish_state("IR codes reset to defaults");
 
 # IR is one-way, so the input shown is the last one sent, not what the
@@ -365,13 +372,13 @@ select:
     set_action:
       - script.execute:
           id: send_ir_slot
-          slot: !lambda 'return 4 + (int) id(receiver_input).index_of(x).value_or(0);'
+          slot: !lambda 'return 5 + (int) id(receiver_input).index_of(x).value_or(0);'
   - platform: template
     id: ir_learn_target
     name: IR Learn Target
     icon: mdi:target
     entity_category: config
-    options: ["Power On", "Power Off", "Volume Up", "Volume Down",
+    options: ["Power On", "Power Off", "Volume Up", "Volume Down", "Mute",
               "${ir_input_1_name}", "${ir_input_2_name}", "${ir_input_3_name}", "${ir_input_4_name}"]
     initial_option: "Power On"
     optimistic: true
@@ -419,6 +426,15 @@ text:
     optimistic: true
     restore_value: true
     initial_value: "${ir_volume_down}"
+    on_value: *check_ir_code
+  - platform: template
+    id: ir_code_mute
+    name: IR Code Mute
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "${ir_mute}"
     on_value: *check_ir_code
   - platform: template
     id: ir_code_input_1
